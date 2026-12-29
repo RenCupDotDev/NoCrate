@@ -215,6 +215,12 @@ unsafe extern "C" fn op_getattr(path: *const c_char, out: *mut sys::stat) -> c_i
             st.st_nlink = 1;
             st.st_size = attr.size as Off;
         }
+        // Windows gets the owner from the uid/gid mount options instead.
+        #[cfg(unix)]
+        {
+            st.st_uid = libc::getuid();
+            st.st_gid = libc::getgid();
+        }
         Ok(())
     }))
 }
@@ -332,13 +338,17 @@ unsafe extern "C" fn op_statfs(_path: *const c_char, out: *mut sys::statvfs) -> 
     0
 }
 
-// Permissions and owners are not stored in the container.
+// Permissions and owners are not stored in the container. Unix tools such as mv
+// and sed -i set them routinely and would report errors, so there the change is
+// accepted and has no effect, like on a FAT drive mounted with "quiet".
+const IGNORED_CHANGE: c_int = if cfg!(windows) { -libc::EROFS } else { 0 };
+
 unsafe extern "C" fn op_chmod(_: *const c_char, _: Mode) -> c_int {
-    -libc::EROFS
+    IGNORED_CHANGE
 }
 
 unsafe extern "C" fn op_chown(_: *const c_char, _: Id, _: Id) -> c_int {
-    -libc::EROFS
+    IGNORED_CHANGE
 }
 
 unsafe extern "C" fn op_ok_info(_: *const c_char, _: *mut c_void) -> c_int {

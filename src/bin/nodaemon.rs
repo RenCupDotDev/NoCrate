@@ -74,7 +74,12 @@ fn stop_worker(mountpoint: &str, mount: &mut Mount) -> Result<(), String> {
         };
         let status = cmd.arg(mountpoint).status().map_err(|e| e.to_string())?;
         if !status.success() {
-            return Err(format!("unmount command failed ({status})"));
+            return Err("the folder is still in use, or the unmount command failed".into());
+        }
+        // The worker exits by itself once unmounted; let it finish cleanly.
+        let deadline = Instant::now() + Duration::from_secs(3);
+        while Instant::now() < deadline && matches!(mount.worker.try_wait(), Ok(None)) {
+            std::thread::sleep(Duration::from_millis(20));
         }
     }
     if mount.worker.try_wait().map_err(|e| e.to_string())?.is_none() {
@@ -102,10 +107,8 @@ impl Daemon {
             "mount" => self.mount(field("filepath"), field("mountpoint"), field("password")),
             "unmount" => self.unmount(field("mountpoint")),
             "shutdown" => {
-                for (mountpoint, mount) in &mut self.mounts {
-                    let _ = stop_worker(mountpoint, mount);
-                }
-                self.mounts.clear();
+                // If a vault cannot be unmounted, stay alive and keep managing it.
+                self.unmount("")?;
                 self.stopping = true;
                 Ok(json!({ "ok": true, "message": "NoDaemon unmounted all vaults and stopped." }))
             }

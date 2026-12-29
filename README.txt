@@ -14,6 +14,9 @@ Architecture:
 
 Requirements:
 - To run on Windows: WinFsp (https://winfsp.dev)
+- To run on Linux: libfuse 2 and fusermount; the GUI on X11 also needs libxkbcommon-x11.
+  On Ubuntu 24.04 or newer:
+    sudo apt install libfuse2t64 fuse3 libxkbcommon-x11-0
 - To build: Rust. With the windows-gnu toolchain, MinGW-w64 must also be on PATH:
     winget install BrechtSanders.WinLibs.POSIX.MSVCRT
 
@@ -34,6 +37,10 @@ Usage:
     nocli status
     nocli unmount Z:
     nocli stop-daemon
+
+On Linux, mount to a folder instead of a drive letter:
+    nocli mount vault.nocrate ./unlocked_vault
+Vaults do not store owners or permissions, so chmod and chown have no effect there.
 
 Closing the GUI or TUI (or finishing a CLI command) leaves drives mounted in the
 background. `nocli stop-daemon` unmounts everything and stops NoDaemon.
