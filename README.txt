@@ -50,3 +50,6 @@ into place, so a crash cannot damage the vault. This needs free disk space for a
 second copy of the vault. Fixed vaults are still updated in place; back them up.
 
 Vaults made with the earlier Python version still open and work.
+
+License: GNU General Public License, version 3 or (at your option) any later
+version. See the LICENSE file. NoCrate comes with no warranty.
