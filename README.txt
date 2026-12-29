@@ -27,6 +27,11 @@ Build and test:
 The programs land in target/release. Keep them in the same folder: the clients
 start the nodaemon program that sits next to them.
 
+Windows installer (needs NSIS: winget install NSIS.NSIS):
+    makensis -DVERSION=x.y.z installer/nocrate.nsi
+It installs for the current user without administrator rights. For a silent
+install, run the setup program with /S, plus /NOPATH to leave PATH alone.
+
 Usage:
 - GUI: nogui
 - TUI: notui
