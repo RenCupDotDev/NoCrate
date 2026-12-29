@@ -1,0 +1,7 @@
+# Build output
+/target/
+/dist/
+
+# Vaults and half-finished saves
+*.nocrate
+*.saving
